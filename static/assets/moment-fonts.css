@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Restart Soft';
+  src: url('fonts/RestartSoft-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Perfectly Nineties';
+  src: url('fonts/PerfectlyNineties-SemiboldItalic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}

@@ -1,0 +1,5 @@
+DirectoryIndex index.html
+RewriteEngine On
+RewriteRule ^build(?:/|$) - [L]
+RewriteRule ^$ build/index.html [L]
+RewriteRule ^(.*)$ build/$1 [L]
