@@ -1,8 +1,6 @@
 <script>
   import { onMount } from 'svelte';
   const sections = [
-    { id: 'work', label: 'Work' },
-    { id: 'roadmap', label: 'Background' },
     { id: 'closing', label: 'Get in touch' }
   ];
   /** @type {HTMLDivElement} */
@@ -17,7 +15,7 @@
         if (element && element.getBoundingClientRect().top <= innerHeight * .4) next = section.id;
       }
       active = next;
-      const item = rail.querySelector(`[data-section="${next || 'work'}"]`);
+      const item = rail.querySelector(`[data-section="${next || 'closing'}"]`);
       if (item instanceof HTMLElement) shift = rail.clientWidth / 2 - item.offsetLeft - item.offsetWidth / 2;
     }
     const resize = new ResizeObserver(update);

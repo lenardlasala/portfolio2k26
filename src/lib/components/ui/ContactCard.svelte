@@ -9,7 +9,7 @@
   <article class="card" style:--paper-texture={`url("${asset('assets/cotton-paper.svg')}")`}>
     <header>
       <h2 id="card-name">Lenard</h2>
-      <p class="role">Multimedia Specialist &amp; Web Designer</p>
+      <p class="role">Product Designer &amp; AI Specialist</p>
       <p class="tagline">Modern graphics · Social media content</p>
     </header>
     <div class="details">

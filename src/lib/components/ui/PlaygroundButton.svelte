@@ -49,7 +49,7 @@
   });
 </script>
 
-<button type="button" title="Playground" aria-label="Playground" aria-haspopup="dialog" bind:this={button} onclick={() => playground.open()}>
+<button class="control-tooltip" type="button" aria-label="Playground" aria-haspopup="dialog" bind:this={button} onclick={() => playground.open()}>
   <span class="mascot" aria-hidden="true">
     <img class="front" class:active={direction === 0} src={asset('assets/landing-mascot.png')} alt="" width="1285" height="1224" />
     {#each poses as pose (pose.page)}
@@ -57,6 +57,7 @@
         style:width={pose.width} style:left={pose.left} style:top={pose.top} style:clip-path={pose.clip} />
     {/each}
   </span>
+  <span class="control-label" aria-hidden="true">Playground</span>
 </button>
 
 <TypingPlayground bind:this={playground} />

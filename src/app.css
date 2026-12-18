@@ -48,6 +48,34 @@ p, .type-body { font-size: var(--type-body); line-height: var(--text-line-height
 button, input, textarea, select { font: inherit; }
 small, .type-label { font: 400 var(--type-small)/var(--line-ui) var(--font-body); }
 
+.control-tooltip { position: relative; }
+.control-label {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 0;
+  outline: 0;
+  border-radius: 5px;
+  background: #202023;
+  color: #e8e8eb;
+  font: caption;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 3px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms;
+}
+.control-tooltip:hover .control-label,
+.control-tooltip:focus-visible .control-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
 html[data-theme='dark'] {
   color-scheme: dark;
   --page-bg: #101011;
@@ -64,5 +92,6 @@ html[data-theme='dark'] {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .control-label { transition: none; }
 }
 

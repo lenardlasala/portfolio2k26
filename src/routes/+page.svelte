@@ -3,15 +3,12 @@
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
   import Cover from '../lib/Cover.svelte';
-  import Moment from '../lib/Moment.svelte';
-  import Profile from '../lib/Profile.svelte';
-  import Work from '../lib/Work.svelte';
+  import SelectedWork from '../lib/SelectedWork.svelte';
   import ClosingSection from '../lib/ClosingSection.svelte';
   import SoundControls from '../lib/components/ui/SoundControls.svelte';
   let scrollY = $state(0);
   let viewportHeight = $state(0);
   const sceneProgress = $derived(viewportHeight > 0 ? Math.min(1, Math.max(0, scrollY / viewportHeight)) : 0);
-  const showFor = $derived(viewportHeight > 0 && scrollY >= viewportHeight * 1.15);
   /** @type {Lenis | undefined} */
   let smoothScroll;
   /** @param {string} hash */
@@ -59,27 +56,22 @@
 
 <svelte:head>
   <title>Lenard Lasala | Portfolio</title>
-  <meta name="description" content="Lenard’s portfolio, education, creative skills, and experience in graphic design and AI ad creatives." />
+  <meta name="description" content="Lenard Lasala — Product Designer and AI Specialist creating digital experiences, AI-assisted visuals, and prototypes." />
 </svelte:head>
 
 <SoundControls />
 <main>
   <div class="landing" id="home">
-    <div class="moment-anchor" id="moment" aria-hidden="true"></div>
     <div class="scene-stage">
       <Cover progress={sceneProgress} onscene={navigateScene} />
-      <Moment revealFor={showFor} />
     </div>
   </div>
-  <Work />
-  <div class="profile-reveal"><Profile /></div>
+  <SelectedWork />
 </main>
 <ClosingSection />
 
 <style>
   .landing { position: relative; background: #000; }
-  .moment-anchor { position: absolute; top: 100svh; left: 0; width: 1px; height: 1px; pointer-events: none; }
   .scene-stage { position: relative; z-index: 20; }
   main { --nav-height: 56px; position: relative; z-index: 1; background: var(--page-bg); border-radius: 0 0 32px 32px; }
-  .profile-reveal :global(.resume) { min-height: calc(100dvh - var(--nav-height)); scroll-margin-top: var(--nav-height); }
 </style>

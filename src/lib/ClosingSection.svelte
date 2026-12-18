@@ -9,7 +9,7 @@
       <div class="identity">
         <h2>Looks like a match?</h2>
         <nav aria-label="Footer navigation">
-          <a class="primary" href="#work">View selected work</a><a class="secondary" href="#home">Back to top</a>
+          <a class="secondary" href="#home">Back to top</a>
         </nav>
       </div>
       <div class="contact">
@@ -37,9 +37,7 @@
   p { margin: 0; color: #929298; font: 400 var(--type-body)/var(--line-card) var(--font-body); }
   nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   nav a { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 12px 22px; border: 1px solid; border-radius: 8px; transition: background 200ms, border-color 200ms, transform 250ms cubic-bezier(.22,1,.36,1); }
-  .primary { background: #f4f4ef; color: #17181b; border-color: #f4f4ef; }
   .secondary { background: transparent; color: #f4f4ef; border-color: #63646b; }
-  nav .primary:hover { background: #fff; color: #17181b; border-color: #fff; }
   nav .secondary:hover { background: #24252a; border-color: #a0a1a7; }
   nav a:hover { text-decoration: none; transform: translateY(-2px); }
   nav a { font: 400 var(--type-small)/var(--line-ui) var(--font-body); }
