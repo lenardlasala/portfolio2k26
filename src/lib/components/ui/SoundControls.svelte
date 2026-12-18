@@ -72,6 +72,6 @@
   .sound-hint:hover { color: #eeeef1; }
   .sound-hint:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; border-radius: 2px; }
   svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 600px) { .sound-hint { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); } }
+  @media (max-width: 760px), (pointer: coarse) { .sound-hint { width: 44px; height: 44px; left: 4px; bottom: max(4px, env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { .sound-hint { transition: none; } }
 </style>

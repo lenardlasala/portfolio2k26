@@ -76,6 +76,10 @@ small, .type-label { font: 400 var(--type-small)/var(--line-ui) var(--font-body)
   transform: translate(-50%, 0);
 }
 
+@media (hover: none) {
+  .control-tooltip:hover:not(:focus-visible) .control-label { opacity: 0; visibility: hidden; }
+}
+
 html[data-theme='dark'] {
   color-scheme: dark;
   --page-bg: #101011;

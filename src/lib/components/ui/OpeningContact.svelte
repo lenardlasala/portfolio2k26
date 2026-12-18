@@ -108,6 +108,15 @@
   .book-call:hover { background: #353539; }
   :focus-visible { outline: 2px solid #b9b9be; outline-offset: 5px; }
 
+  @media (max-width: 760px), (pointer: coarse) {
+    .copy, .socials a, .socials button { width: 44px; height: 44px; }
+    .book-call { min-height: 44px; }
+    .email { gap: 8px; }
+    .socials { gap: 12px; }
+    .copy-status { left: auto; right: 0; transform: translateY(3px); }
+    .copy-status.visible { transform: translateY(0); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     a, button, .copy-status { transition: none; }
   }

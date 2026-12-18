@@ -168,8 +168,8 @@
 
   .controls {
     position: fixed;
-    top: var(--cover-gutter);
-    right: var(--cover-gutter);
+    top: max(var(--cover-gutter), env(safe-area-inset-top));
+    right: max(var(--cover-gutter), env(safe-area-inset-right));
     z-index: 30;
     display: flex;
     gap: 7px;
@@ -237,8 +237,8 @@
   .scrim { position: fixed; inset: 0; border: 0; background: transparent; }
   .escape {
     position: fixed;
-    top: var(--cover-gutter);
-    right: var(--cover-gutter);
+    top: max(var(--cover-gutter), env(safe-area-inset-top));
+    right: max(var(--cover-gutter), env(safe-area-inset-right));
     z-index: 1;
     width: calc(var(--control-size) + 8px);
     height: calc(var(--control-size) + 8px);
@@ -338,6 +338,14 @@
     .cover { --cover-gutter: 12px; --control-size: 44px; }
     .cover-header { align-items: center; }
     .search-results a { padding-inline: 20px; gap: 8px; }
+  }
+
+  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+    .cover { --cover-gutter: 12px; --control-size: 44px; padding: calc(88px + env(safe-area-inset-top)) 0 48px; }
+    .navigation { padding: calc(80px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+    .overlay-panel { height: auto; }
+    .search-results a { min-height: 48px; padding: 12px 20px; }
+    .contact-panel { min-height: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

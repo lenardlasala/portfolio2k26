@@ -53,12 +53,14 @@
   .socials svg { width: 20px; height: 20px; fill: currentColor; }
   .socials button:disabled { opacity: .45; cursor: default; }
   .email span { overflow-wrap: anywhere; }
-  @media (max-width: 680px) {
-    .footer-space, .closing { height: 420px; }
-    .closing { padding: 36px 6% 24px; }
+  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+    .footer-space { display: none; }
+    .closing { position: relative; height: auto; padding: 36px 24px calc(64px + env(safe-area-inset-bottom)); }
     .footer-main { flex-direction: column; gap: 28px; }
     .contact p br { display: none; }
     nav { margin-top: 16px; }
+    .contact, .identity { min-width: 0; }
+    .email { gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .footer-space { display: none; } .closing { position: relative; } nav a { transition: none; } nav a:hover { transform: none; } }
 </style>

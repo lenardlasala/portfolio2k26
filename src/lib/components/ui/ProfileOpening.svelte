@@ -28,6 +28,7 @@
 
   onMount(() => {
     let disposed = false;
+    let measureFrame = 0;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const syncMotion = () => { reducedMotion = motion.matches; };
     syncMotion();
@@ -41,7 +42,7 @@
       intro.style.transform = 'none';
       const imageBox = portrait.getBoundingClientRect();
       const nameBox = name.getBoundingClientRect();
-      const compact = window.innerWidth <= 600;
+      const compact = window.innerWidth <= 760 || (window.innerHeight <= 500 && window.innerWidth <= 1000);
       geometry = {
         photo: { x: imageBox.left, y: imageBox.top + window.scrollY, size: imageBox.width },
         name: { x: nameBox.left, y: nameBox.top + window.scrollY, size: parseFloat(getComputedStyle(name).fontSize) },
@@ -52,10 +53,14 @@
       void intro.offsetWidth;
       intro.style.transition = previousTransition;
     }
+    function requestMeasure() {
+      cancelAnimationFrame(measureFrame);
+      measureFrame = requestAnimationFrame(measure);
+    }
     measure();
-    document.fonts.ready.then(() => { if (!disposed) measure(); });
-    window.addEventListener('resize', measure);
-    return () => { disposed = true; window.removeEventListener('resize', measure); motion.removeEventListener('change', syncMotion); };
+    document.fonts.ready.then(() => { if (!disposed) requestMeasure(); });
+    window.addEventListener('resize', requestMeasure);
+    return () => { disposed = true; cancelAnimationFrame(measureFrame); window.removeEventListener('resize', requestMeasure); motion.removeEventListener('change', syncMotion); };
   });
 </script>
 
@@ -92,13 +97,11 @@
 {#if geometry}
   <div class="identity-overlay" aria-hidden="true">
     <img class="docked-photo" src={asset('assets/lenard.png')} alt=""
-      style:left={`${interpolatePhoto(geometry.photo.x, geometry.target.x)}px`}
-      style:top={`${interpolatePhoto(geometry.photo.y, geometry.target.y)}px`}
-      style:width={`${interpolatePhoto(geometry.photo.size, geometry.target.photoSize)}px`}
-      style:height={`${interpolatePhoto(geometry.photo.size, geometry.target.photoSize)}px`} />
+      style:transform={`translate3d(${interpolatePhoto(geometry.photo.x, geometry.target.x)}px, ${interpolatePhoto(geometry.photo.y, geometry.target.y)}px, 0) scale(${interpolatePhoto(geometry.photo.size, geometry.target.photoSize) / geometry.photo.size})`}
+      style:width={`${geometry.photo.size}px`}
+      style:height={`${geometry.photo.size}px`} />
     <span class="docked-name"
-      style:left={`${interpolate(geometry.name.x, geometry.target.x + geometry.target.photoSize + 12)}px`}
-      style:top={`${interpolate(geometry.name.y, geometry.target.y + (geometry.target.photoSize - geometry.target.nameSize * 1.25) / 2)}px`}
+      style:transform={`translate3d(${interpolate(geometry.name.x, geometry.target.x + geometry.target.photoSize + 12)}px, ${interpolate(geometry.name.y, geometry.target.y + (geometry.target.photoSize - geometry.target.nameSize * 1.25) / 2)}px, 0)`}
       style:font-size={`${interpolate(geometry.name.size, geometry.target.nameSize)}px`}
       style:color="var(--ink)">Lenard</span>
   </div>
@@ -107,8 +110,8 @@
 <style>
   .identity-ready .portrait, .identity-ready h1 { opacity: 0; }
   .identity-overlay { position: fixed; inset: 0; z-index: 29; pointer-events: none; }
-  .docked-photo { position: absolute; display: block; object-fit: cover; border-radius: 10px; filter: grayscale(1); }
-  .docked-name { position: absolute; font-family: var(--font-heading); font-weight: 600; line-height: var(--line-heading); letter-spacing: var(--heading-letter-spacing); white-space: nowrap; }
+  .docked-photo { position: absolute; left: 0; top: 0; display: block; object-fit: cover; border-radius: 10px; filter: grayscale(1); transform-origin: top left; will-change: transform; }
+  .docked-name { position: absolute; left: 0; top: 0; font-family: var(--font-heading); font-weight: 600; line-height: var(--line-heading); letter-spacing: var(--heading-letter-spacing); white-space: nowrap; will-change: transform; }
   .profile-opening {
     position: absolute;
     inset: 0;
@@ -129,13 +132,6 @@
   .description p:last-child { margin-bottom: 0; }
   .highlight { display: inline-flex; align-items: center; vertical-align: baseline; gap: 7px; padding: 1px 9px; border-radius: 999px; background: var(--surface-alt); color: var(--ink); font-weight: 500; line-height: var(--line-card); white-space: nowrap; }
   .highlight svg { flex: none; width: 1em; height: 1em; }
-  @media (max-width: 600px) {
-    .intro { padding: 86px 24px 80px; }
-    .identity { transform: translateY(-16px); }
-    .portrait { width: 128px; height: 128px; margin-bottom: 16px; }
-    .description { margin-top: 32px; }
-    .description p { margin-bottom: 20px; }
-  }
   @media (max-height: 650px) and (min-width: 700px) {
     .intro { padding-top: 62px; padding-bottom: 62px; }
     .identity { transform: translateY(-12px); }
@@ -143,12 +139,19 @@
     .description { margin-top: 24px; }
     .description p { margin-bottom: 14px; }
   }
-  @media (max-height: 740px) and (max-width: 600px) {
-    .intro { padding: 76px 20px 72px; }
-    .identity { transform: translateY(-12px); }
-    .portrait { width: 64px; height: 64px; margin-bottom: 10px; }
+  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+    .profile-opening { position: relative; inset: auto; width: 100%; }
+    .intro { padding: 0 24px; }
+    .identity { transform: none; }
+    .portrait { width: 88px; height: 88px; margin-bottom: 16px; }
+    .description { margin-top: 28px; }
+    .description p { line-height: var(--line-card); margin-bottom: 20px; }
+    .highlight { max-width: 100%; box-sizing: border-box; gap: 5px; padding-inline: 7px; }
+  }
+  @media (max-height: 600px) and (max-width: 760px) {
+    .portrait { width: 64px; height: 64px; margin-bottom: 12px; }
     .description { margin-top: 20px; }
-    .description p { line-height: var(--line-card); margin-bottom: 12px; }
+    .description p { margin-bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) { .intro { transform: none; transition: none; } .description, .location { filter: none; opacity: 1; transition: none; } }
 </style>
