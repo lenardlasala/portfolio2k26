@@ -5,6 +5,7 @@ html {
   --page-bg: #fff;
   --opening-bg: #fff;
   --ink: #191919;
+  --intro-ink: #000;
   --text: #55555b;
   --muted: #777;
   --icon: #777;
@@ -15,16 +16,27 @@ html {
   scrollbar-width: none;
   --font-body: 'Roboto', system-ui, sans-serif;
   --font-heading: var(--font-body);
+  --font-intro: 'Switzer', var(--font-body);
+  --font-information: 'Inter', system-ui, sans-serif;
+  --type-information-bio: clamp(26px, 1.98vw, 38px);
+  --type-information-detail: clamp(16px, 1.25vw, 24px);
   --type-title: clamp(32px, 2.4vw, 40px);
   --type-section: clamp(22px, 1.65vw, 28px);
   --type-body: clamp(16px, calc(15px + .25vw), 20px);
   --type-small: clamp(14px, calc(13px + .15vw), 16px);
+  --type-intro: clamp(1.5rem, 7.5vw, 1.6875rem);
+  --type-nav: clamp(1rem, 5vw, 1.125rem);
   --line-heading: 1.25;
+  --line-intro: 1.1;
+  --line-nav: 1.2;
+  --line-nav-link: .6875;
   --line-ui: 1.5;
   --line-card: 1.65;
   --text-line-height: 1.65;
   --text-letter-spacing: normal;
   --heading-letter-spacing: -.04em;
+  --intro-letter-spacing: -.02em;
+  --nav-link-letter-spacing: -.01em;
 }
 
 html::-webkit-scrollbar {
@@ -48,43 +60,12 @@ p, .type-body { font-size: var(--type-body); line-height: var(--text-line-height
 button, input, textarea, select { font: inherit; }
 small, .type-label { font: 400 var(--type-small)/var(--line-ui) var(--font-body); }
 
-.control-tooltip { position: relative; }
-.control-label {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  z-index: 1;
-  padding: 4px 8px;
-  border: 0;
-  outline: 0;
-  border-radius: 5px;
-  background: #202023;
-  color: #e8e8eb;
-  font: caption;
-  white-space: nowrap;
-  text-align: center;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 3px);
-  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms;
-}
-.control-tooltip:hover .control-label,
-.control-tooltip:focus-visible .control-label {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-}
-
-@media (hover: none) {
-  .control-tooltip:hover:not(:focus-visible) .control-label { opacity: 0; visibility: hidden; }
-}
-
-html[data-theme='dark'] {
+html:has(.site-shell[data-theme='dark']) {
   color-scheme: dark;
-  --page-bg: #101011;
+  --page-bg: #000;
   --opening-bg: #000;
   --ink: #f1f1ee;
+  --intro-ink: var(--ink);
   --text: #b9b9c0;
   --muted: #99999f;
   --icon: #4c4c4f;
@@ -96,6 +77,30 @@ html[data-theme='dark'] {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .control-label { transition: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text-entrance {
+    animation: text-entrance 720ms cubic-bezier(.28, .65, .33, 1) 85ms both;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(portfolio-header),
+  ::view-transition-new(portfolio-header) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.4, 0, .25, 1);
+  }
+
+  ::view-transition-group(portfolio-header) {
+    z-index: 1;
+    animation: none;
+  }
+
+}
+
+@keyframes text-entrance {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
 }
 
