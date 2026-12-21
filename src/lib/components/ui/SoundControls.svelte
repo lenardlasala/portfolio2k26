@@ -68,10 +68,9 @@
 </button>
 
 <style>
-  .sound-hint { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 24px; z-index: 40; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #9d9d9d; cursor: pointer; transition: color 150ms ease; }
+  .sound-hint { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; transition: color 150ms ease; }
   .sound-hint:hover { color: #eeeef1; }
   .sound-hint:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; border-radius: 2px; }
   svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 760px), (pointer: coarse) { .sound-hint { width: 44px; height: 44px; left: 4px; bottom: max(4px, env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { .sound-hint { transition: none; } }
 </style>

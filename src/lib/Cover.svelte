@@ -1,356 +1,199 @@
-<script>
-  import { tick } from 'svelte';
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { asset } from '$app/paths';
   import OpeningContact from './components/ui/OpeningContact.svelte';
-  import ProfileOpening from './components/ui/ProfileOpening.svelte';
-  import PlaygroundButton from './components/ui/PlaygroundButton.svelte';
+  import SoundControls from './components/ui/SoundControls.svelte';
+  import TypingPlayground from './components/ui/TypingPlayground.svelte';
 
-  /** @type {{progress?: number, onscene?: (hash: string) => void}} */
-  let { progress = 0, onscene } = $props();
+  let panel: HTMLDialogElement;
+  let closeButton: HTMLButtonElement;
+  let playground: TypingPlayground;
+  let view = $state<'Navigation' | 'Information' | 'Contact'>('Navigation');
+  let time = $state('');
+  let dark = $state(false);
 
-  /** @param {MouseEvent} event */
-  function followScene(event) {
-    if (!onscene || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (!(event.currentTarget instanceof HTMLAnchorElement)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onscene(event.currentTarget.hash);
+  onMount(() => {
+    dark = document.documentElement.dataset.theme === 'dark';
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Manila', timeStyle: 'medium', hourCycle: 'h23'
+    });
+    const update = () => time = clock.format(new Date());
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  });
+
+  function toggleTheme() {
+    dark = !dark;
+    const theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101011' : '#ffffff');
+    try { localStorage.setItem('portfolio-theme', theme); } catch {}
   }
 
-
-  const destinations = [
-    { label: 'Intro', href: '#home' },
-    { label: 'Work', href: '#work' },
-    { label: 'Get in touch', href: '#closing' }
-  ];
-
-  let activeResult = $state(0);
-  let contactView = $state(false);
-
-  /** @type {HTMLElement} */
-  let cover;
-  /** @type {HTMLDialogElement} */
-  let menu;
-  /** @type {HTMLButtonElement} */
-  let closeKey;
-  /** @type {HTMLElement | undefined} */
-  let searchResults = $state();
-
-  async function openNavigation() {
-    if (menu.open) return;
-    contactView = false;
-    activeResult = 0;
+  async function show(next: typeof view) {
+    view = next;
     await tick();
-    if (!menu.open) menu.showModal();
-    searchResults?.querySelector('a')?.focus({ preventScroll: true });
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    closeButton.focus();
   }
 
-  async function openContact() {
-    contactView = true;
-    await tick();
-    if (!menu.open) menu.showModal();
-    closeKey.focus({ preventScroll: true });
-  }
-
-  /** @param {KeyboardEvent} event */
-  function handleShortcut(event) {
-    if (event.repeat || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
-      (event.key.toLowerCase() !== 'c' && event.code !== 'KeyC')) return;
-    if (document.querySelector('dialog[open]')) return;
-    if (window.getSelection()?.toString() ||
-      (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))) return;
-
+  function shortcut(event: KeyboardEvent) {
+    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.repeat ||
+        event.key.toLowerCase() !== 'c' || document.querySelector('dialog[open]') ||
+        window.getSelection()?.toString() ||
+        (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]'))) return;
     event.preventDefault();
-    openNavigation();
-  }
-
-  /** @param {MouseEvent} event */
-  function followDestination(event) {
-    if (event.currentTarget instanceof HTMLAnchorElement && event.currentTarget.hash === '#closing') {
-      event.preventDefault();
-      openContact();
-    } else {
-      menu.close();
-      if (event.currentTarget instanceof HTMLAnchorElement && event.currentTarget.hash === '#home') followScene(event);
-    }
-  }
-
-  /** @param {KeyboardEvent} event */
-  function moveNavigationSelection(event) {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const direction = event.key === 'ArrowDown' ? 1 : -1;
-    activeResult = (activeResult + direction + destinations.length) % destinations.length;
-    searchResults?.querySelectorAll('a')[activeResult]?.focus({ preventScroll: true });
+    show('Navigation');
   }
 </script>
 
-<svelte:window onkeydowncapture={handleShortcut} />
+<svelte:window onkeydown={shortcut} />
 
-<section class="cover" aria-labelledby="intro-title" bind:this={cover}
-  style:--opening-progress={progress}>
-  <header class="cover-header">
-    <div class="controls" role="group" aria-label="Opening controls">
-      <PlaygroundButton />
-      <button class="control-tooltip" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-keyshortcuts="Control+C" onclick={openNavigation} onkeydown={(event) => {
-        if (event.key === ' ') event.preventDefault();
-      }}>
-        <kbd>ctrl C</kbd>
-        <span class="control-label" aria-hidden="true">Navigation</span>
-      </button>
-      <button class="control-tooltip" type="button" aria-label="Get in touch" aria-haspopup="dialog" onclick={openContact}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5h19v13h-19zM2.5 6l9.5 7 9.5-7" /></svg>
-        <span class="control-label" aria-hidden="true">Contact</span>
-      </button>
-    </div>
-  </header>
+{#snippet clock()}
+  <span class="clock" title="Philippine Standard Time">{time} PHT</span>
+{/snippet}
 
-  <ProfileOpening {progress} />
+{#snippet links()}
+  <button type="button" aria-haspopup="dialog" onclick={() => show('Information')}>Information</button>
+  <button type="button" aria-haspopup="dialog" onclick={() => { panel.close(); playground.open(); }}>Playground</button>
+  <button type="button" aria-haspopup="dialog" onclick={() => show('Contact')}>Contact</button>
+{/snippet}
 
-  <dialog class="navigation" class:contact-view={contactView}
-    aria-label={contactView ? undefined : 'Portfolio navigation'}
-    aria-labelledby={contactView ? 'opening-contact-title' : undefined}
-    bind:this={menu}>
-    <button class="escape" type="button" aria-label={contactView ? 'Close contact form' : 'Close navigation'} aria-keyshortcuts="Escape" bind:this={closeKey} onclick={() => menu.close()}>
-      <kbd>esc</kbd>
+<header class="bar">
+  <a href="#home">Lenard Lasala</a>
+  <nav aria-label="Main">
+    {@render clock()}
+    {@render links()}
+  </nav>
+  <button class="menu" type="button" aria-label="Open navigation" aria-haspopup="dialog"
+    aria-keyshortcuts="Control+C" onclick={() => show('Navigation')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 7h24M0 17h24" /></svg>
+  </button>
+</header>
+
+<h1 class="type-heading">Lenard Lasala is a product designer and AI specialist creating digital experiences, visuals, and prototypes.</h1>
+
+<dialog bind:this={panel} aria-label={view} data-lenis-prevent>
+  <div class="bar">
+    <a href="#home" onclick={() => panel.close()}>Lenard Lasala</a>
+    <button class="close" type="button" aria-label={`Close ${view}`} bind:this={closeButton} onclick={() => panel.close()}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20" /></svg>
     </button>
-    <button class="scrim" type="button" tabindex="-1" aria-hidden="true" onclick={() => menu.close()}></button>
-    {#if contactView}
-      <div class="overlay-panel contact-panel">
-        <OpeningContact />
-      </div>
-    {:else}
-      <div class="overlay-panel search-panel">
-        <nav class="search-results" aria-label="Sections" bind:this={searchResults}>
-          {#each destinations as destination, index (destination.href)}
-            <a class:current={index === activeResult} href={destination.href} aria-haspopup={destination.href === '#closing' ? 'dialog' : undefined} onclick={followDestination} onkeydown={moveNavigationSelection} onpointerenter={() => activeResult = index} onfocus={() => activeResult = index}>
-              <span>{destination.label}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12h10m-4-4 4 4-4 4" /></svg>
-            </a>
-          {/each}
-        </nav>
-      </div>
-    {/if}
-  </dialog>
-</section>
+  </div>
+  {#if view === 'Navigation'}
+    <nav aria-label="Portfolio">
+      {@render links()}
+      {@render clock()}
+    </nav>
+  {:else if view === 'Contact'}
+    <div class="contact"><OpeningContact /></div>
+  {/if}
+  <section hidden={view !== 'Information'} aria-label="About Lenard">
+    <img src={asset('assets/lenard.png')} alt="Lenard Lasala" width="128" height="128" loading="lazy" />
+    <p class="type-heading">I’m based in Legazpi City, Philippines. I’ve been freelancing for over two years, designing digital experiences and using AI to turn rough ideas into visuals and working prototypes.</p>
+    <div class="actions">
+      <a href="#work" onclick={() => panel.close()}>View work</a>
+      <button type="button" onclick={() => show('Contact')}>Get in touch</button>
+      <button type="button" onclick={toggleTheme}>{dark ? 'Light' : 'Dark'} mode</button>
+      <SoundControls />
+    </div>
+  </section>
+</dialog>
+<TypingPlayground bind:this={playground} />
 
 <style>
-  .cover {
-    --cover-gutter: 16px;
-    --control-size: 46px;
-    --cover-ink: #f7f5f2;
-    --cover-muted: #b9b9b9;
-    --cover-accent: #f3ff47;
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding: 102px var(--cover-gutter);
-    box-sizing: border-box;
-    background: transparent;
-    color: var(--cover-ink);
-    font-family: var(--font-body);
+  .bar, .actions, .clock {
+    font: 500 var(--type-small)/var(--line-ui) var(--font-body);
+    letter-spacing: -.01em;
   }
-
-  .cover-header {
-    position: absolute;
-    inset: var(--cover-gutter) var(--cover-gutter) auto;
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
-    align-items: start;
     justify-content: space-between;
-    gap: 14px;
+    align-items: center;
+    height: var(--nav-height);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--page-bg);
   }
-
-  .cover { pointer-events: none; }
-  .controls, .navigation { pointer-events: auto; }
-
-  .cover:has(.navigation[open]) .controls { opacity: 0; }
-
-  .controls {
-    position: fixed;
-    top: max(var(--cover-gutter), env(safe-area-inset-top));
-    right: max(var(--cover-gutter), env(safe-area-inset-right));
-    z-index: 30;
-    display: flex;
-    gap: 7px;
-    padding: 4px;
-    border-radius: 12px;
-    background: #333;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 3px 12px rgb(0 0 0 / 25%);
-    transition: opacity 220ms ease;
-  }
-
-  .controls button, .escape {
-    display: grid;
-    place-items: center;
-    width: var(--control-size);
-    height: var(--control-size);
-    padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: #050505;
-    color: var(--cover-muted);
-    cursor: pointer;
-  }
-
-  .controls button:hover, .escape:hover { background: #161616; color: var(--cover-ink); }
-  kbd { font: 500 var(--type-small)/var(--line-ui) var(--font-body); white-space: nowrap; }
-  svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.4; }
-
-  .navigation {
-    --overlay-travel: translateY(34px) scale(.989);
-    --overlay-ease: cubic-bezier(.55, .05, .22, 1);
-    --overlay-close: 360ms;
-    position: fixed;
-    inset: 0;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: center;
-    padding: 76px var(--cover-gutter);
-    margin: 0;
-    border: 0;
-    background: transparent;
-    color: var(--cover-ink);
-    overflow: hidden;
-    overscroll-behavior: contain;
-    color-scheme: dark;
-    transition: display var(--overlay-close) allow-discrete, overlay var(--overlay-close) allow-discrete;
-  }
-
-  .navigation[open] { display: grid; }
-  .navigation::backdrop {
-    background: rgb(6 5 8 / 96%);
-    backdrop-filter: blur(10px);
-    opacity: 0;
-    transition:
-      opacity var(--overlay-close) ease,
-      display var(--overlay-close) allow-discrete,
-      overlay var(--overlay-close) allow-discrete;
-  }
-
-  .navigation[open]::backdrop { opacity: 1; transition-duration: 420ms; }
-  .navigation:not([open]), .navigation:not([open])::backdrop { pointer-events: none; }
-  .scrim { position: fixed; inset: 0; border: 0; background: transparent; }
-  .escape {
-    position: fixed;
-    top: max(var(--cover-gutter), env(safe-area-inset-top));
-    right: max(var(--cover-gutter), env(safe-area-inset-right));
-    z-index: 1;
-    width: calc(var(--control-size) + 8px);
-    height: calc(var(--control-size) + 8px);
-    place-items: end start;
-    padding: 0 7px 6px;
-    border: 4px solid #363636;
-    border-radius: 12px;
-    opacity: 0;
-    transform: translateY(-5px);
-    transition: opacity 220ms ease, transform 300ms var(--overlay-ease), background-color 180ms ease, color 180ms ease;
-  }
-
-  .navigation[open] .escape { opacity: 1; transform: none; }
-  .escape kbd { font: 500 var(--type-small)/var(--line-ui) var(--font-body); }
-
-  .overlay-panel {
-    position: relative;
-    box-sizing: border-box;
-    max-height: 100%;
-    width: min(100%, 520px);
-    height: 440px;
-    border-radius: 14px;
-    box-shadow: inset 0 0 0 1px rgb(247 245 242 / 19%), 0 16px 48px rgb(0 0 0 / 30%);
-    opacity: 0;
-    transform: var(--overlay-travel);
-    transition: transform var(--overlay-close) var(--overlay-ease), opacity 260ms ease;
-  }
-
-  .navigation[open] .overlay-panel {
-    opacity: 1;
-    transform: none;
-    transition-duration: 640ms, 380ms;
-  }
-
-  .contact-panel {
-    overflow: auto;
-    overscroll-behavior: contain;
-    scroll-padding-block: 12px;
-    scrollbar-width: none;
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-    transform-origin: center;
-  }
-
-  @starting-style {
-    .navigation[open]::backdrop { opacity: 0; }
-    .navigation[open] .overlay-panel { opacity: 0; transform: var(--overlay-travel); }
-    .navigation[open] .escape { opacity: 0; transform: translateY(-5px); }
-  }
-
-  .search-panel {
-    --search-font: var(--font-body);
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    border-radius: 0;
-    overflow: hidden;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    transform-origin: center;
-  }
-
-  .search-results {
-    min-height: 0;
-    overflow: auto;
-    margin: 0;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .contact-panel::-webkit-scrollbar, .search-results::-webkit-scrollbar { display: none; }
-
-  .search-results a {
+  header nav {
     display: flex;
     align-items: center;
-    gap: 12px;
-    box-sizing: border-box;
+    justify-content: space-between;
+    width: max(410px, calc(50% - 5px));
+  }
+  .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  a, button {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
-    padding: 8px 28px;
-    border-radius: 999px;
-    color: #f3f3f4;
+    padding: 0;
+    color: inherit;
     text-decoration: none;
-    font: 600 var(--type-section)/var(--line-heading) var(--search-font);
-    letter-spacing: -.04em;
-    transition: background-color 160ms ease, box-shadow 160ms ease;
+    letter-spacing: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: opacity 160ms;
   }
-
-  .search-results a:hover, .search-results a:focus-visible { background: rgb(255 255 255 / 8%); }
-  .search-results a.current {
-    background: linear-gradient(105deg, rgb(220 225 235 / 15%), rgb(220 225 235 / 18%));
+  @media (hover: hover) {
+    a:hover, button:hover { opacity: .55; }
   }
-  .search-results a:focus-visible { outline-offset: -2px; }
-  .search-results svg { flex: none; width: 16px; height: 16px; color: #c3c8cb; stroke-width: 1.2; }
-  :focus-visible { outline: 2px solid var(--cover-accent); outline-offset: 3px; }
-
-  @media (max-width: 520px) {
-    .cover { --cover-gutter: 12px; --control-size: 44px; }
-    .cover-header { align-items: center; }
-    .search-results a { padding-inline: 20px; gap: 8px; }
+  .menu, .close { width: 44px; justify-content: center; margin-right: -8px; }
+  .menu { display: none; }
+  svg { width: 24px; stroke: currentColor; fill: none; }
+  h1 {
+    max-width: 17.5em;
+    margin: 0;
+    padding-block: 80px 63px;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
   }
-
-  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
-    .cover { --cover-gutter: 12px; --control-size: 44px; padding: calc(88px + env(safe-area-inset-top)) 0 48px; }
-    .navigation { padding: calc(80px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
-    .overlay-panel { height: auto; }
-    .search-results a { min-height: 48px; padding: 12px 20px; }
-    .contact-panel { min-height: 0; }
+  dialog {
+    --page-bg: #000;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    box-sizing: border-box;
+    border: none;
+    margin: 0;
+    padding: 0 var(--gutter) 36px;
+    background: var(--page-bg);
+    color: white;
+    color-scheme: dark;
+    overscroll-behavior: contain;
   }
-
+  dialog::backdrop { background: #000; }
+  dialog nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font: 500 var(--type-title)/var(--line-heading) var(--font-heading);
+    letter-spacing: var(--heading-letter-spacing);
+  }
+  dialog nav, section, .contact { padding-top: clamp(32px, 9vh, 100px); }
+  dialog .clock { margin-top: 48px; }
+  .contact { max-width: 540px; margin: auto; }
+  section { max-width: 32em; }
+  section img { display: block; object-fit: cover; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
+  @media (max-width: 760px) {
+    header nav { display: none; }
+    .menu { display: inline-flex; }
+    h1 { padding-block: 54px 60px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: reveal 200ms ease-out; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .controls { transition: none; }
-    .navigation, .navigation::backdrop, .overlay-panel, .escape,
-    .search-results a { transition: none; }
+    a, button { transition: none; }
   }
 </style>

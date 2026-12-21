@@ -5,33 +5,10 @@
   import Cover from '../lib/Cover.svelte';
   import SelectedWork from '../lib/SelectedWork.svelte';
   import ClosingSection from '../lib/ClosingSection.svelte';
-  import SoundControls from '../lib/components/ui/SoundControls.svelte';
-  let scrollY = $state(0);
-  let viewportHeight = $state(0);
-  const sceneProgress = $derived(viewportHeight > 0 ? Math.min(1, Math.max(0, scrollY / viewportHeight)) : 0);
-  /** @type {Lenis | undefined} */
-  let smoothScroll;
-  /** @param {string} hash */
-  function navigateScene(hash) {
-    const target = document.querySelector(hash);
-    if (!(target instanceof HTMLElement)) return;
-    if (smoothScroll) smoothScroll.scrollTo(target, {
-      offset: 0,
-      duration: .65,
-      easing: (t) => t * t * t * (t * (t * 6 - 15) + 10)
-    });
-    else target.scrollIntoView({ behavior: 'instant' });
-    if (location.hash !== hash) history.pushState(null, '', hash);
-  }
-
-  /** @param {KeyboardEvent} event */
-  function preventSpaceScroll(event) {
-    if (event.code !== 'Space' && event.key !== ' ') return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, button, [contenteditable], [role="button"], video, audio')) return;
-    event.preventDefault();
-  }
 
   onMount(() => {
+    /** @type {Lenis | undefined} */
+    let smoothScroll;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     function configureScroll() {
       smoothScroll?.destroy();
@@ -39,7 +16,7 @@
         autoRaf: true,
         lerp: .14,
         smoothWheel: true,
-        anchors: { offset: -56, duration: .65 },
+        anchors: { duration: .65 },
         prevent: (node) => Boolean(node.closest('dialog'))
       });
     }
@@ -52,26 +29,27 @@
   });
 </script>
 
-<svelte:window bind:scrollY bind:innerHeight={viewportHeight} onkeydowncapture={preventSpaceScroll} />
-
 <svelte:head>
   <title>Lenard Lasala | Portfolio</title>
   <meta name="description" content="Lenard Lasala — Product Designer and AI Specialist creating digital experiences, AI-assisted visuals, and prototypes." />
 </svelte:head>
 
-<SoundControls />
-<main>
-  <div class="landing" id="home">
-    <div class="scene-stage">
-      <Cover progress={sceneProgress} onscene={navigateScene} />
-    </div>
-  </div>
+<main id="home">
+  <Cover />
   <SelectedWork />
 </main>
 <ClosingSection />
 
 <style>
-  .landing { position: relative; background: #000; }
-  .scene-stage { position: relative; z-index: 20; }
-  main { --nav-height: 56px; position: relative; z-index: 1; background: var(--page-bg); border-radius: 0 0 32px 32px; }
+  main {
+    --gutter: 15px;
+    --nav-height: 50px;
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    background: var(--page-bg);
+  }
+  @media (max-width: 760px) {
+    main { --nav-height: 60px; }
+  }
 </style>
