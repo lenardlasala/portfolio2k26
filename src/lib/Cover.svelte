@@ -1,279 +1,199 @@
-<script>
-  import { onMount } from 'svelte';
-  import { resolve } from '$app/paths';
-  import { page } from '$app/state';
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { asset } from '$app/paths';
   import OpeningContact from './components/ui/OpeningContact.svelte';
+  import SoundControls from './components/ui/SoundControls.svelte';
+  import TypingPlayground from './components/ui/TypingPlayground.svelte';
 
-  /** @type {HTMLDialogElement} */
-  let contact;
-  let philippineTime = $state('');
-  let headerHeight = $state(49);
-
-  /** @param {HTMLElement} node */
-  function measureHeader(node) {
-    const measure = () => { headerHeight = node.getBoundingClientRect().height; };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return { destroy() { observer.disconnect(); } };
-  }
+  let panel: HTMLDialogElement;
+  let closeButton: HTMLButtonElement;
+  let playground: TypingPlayground;
+  let view = $state<'Navigation' | 'Information' | 'Contact'>('Navigation');
+  let time = $state('');
+  let dark = $state(false);
 
   onMount(() => {
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Manila',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23'
+    dark = document.documentElement.dataset.theme === 'dark';
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Manila', timeStyle: 'medium', hourCycle: 'h23'
     });
-
-    function updateTime() {
-      philippineTime = formatter.format(new Date());
-    }
-
-    updateTime();
-    const timer = window.setInterval(updateTime, 1000);
-    return () => window.clearInterval(timer);
+    const update = () => time = clock.format(new Date());
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
   });
+
+  function toggleTheme() {
+    dark = !dark;
+    const theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101011' : '#ffffff');
+    try { localStorage.setItem('portfolio-theme', theme); } catch {}
+  }
+
+  async function show(next: typeof view) {
+    view = next;
+    await tick();
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    closeButton.focus();
+  }
+
+  function shortcut(event: KeyboardEvent) {
+    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.repeat ||
+        event.key.toLowerCase() !== 'c' || document.querySelector('dialog[open]') ||
+        window.getSelection()?.toString() ||
+        (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]'))) return;
+    event.preventDefault();
+    show('Navigation');
+  }
 </script>
 
-<div class="cover" id="home" style:--header-height={`${headerHeight}px`}>
-  <header class="site-header" use:measureHeader>
-    <nav class="site-nav" aria-label="Primary">
-      <a class="site-link site-name" href={`${resolve('/')}#home`}>Leio Lasala</a>
-      <div class="site-actions">
-        <span class="site-clock">
-          <span class="clock-time">
-            {#if philippineTime}
-              <time datetime={philippineTime}>{philippineTime}</time>
-            {/if}
-          </span>
-          <abbr title="Philippine Time (UTC+8)">PHT</abbr>
-        </span>
-        <div class="site-links">
-          <a class="site-link" href={resolve('/information')} aria-current={page.route.id === '/information' ? 'page' : undefined}>Information</a>
-          <a class="site-link" href={resolve('/playground')} aria-current={page.route.id === '/playground' ? 'page' : undefined}>Playground</a>
-          <button class="site-link" type="button" aria-haspopup="dialog" onclick={() => contact.showModal()}>
-            Contact
-          </button>
-        </div>
-      </div>
-    </nav>
-  </header>
+<svelte:window onkeydown={shortcut} />
 
-  <dialog class="contact-dialog" aria-labelledby="opening-contact-title" bind:this={contact} data-lenis-prevent>
-    <button class="escape" type="button" aria-label="Close contact" aria-keyshortcuts="Escape" onclick={() => contact.close()}>
-      <kbd>esc</kbd>
+{#snippet clock()}
+  <span class="clock" title="Philippine Standard Time">{time} PHT</span>
+{/snippet}
+
+{#snippet links()}
+  <button type="button" aria-haspopup="dialog" onclick={() => show('Information')}>Information</button>
+  <button type="button" aria-haspopup="dialog" onclick={() => { panel.close(); playground.open(); }}>Playground</button>
+  <button type="button" aria-haspopup="dialog" onclick={() => show('Contact')}>Contact</button>
+{/snippet}
+
+<header class="bar">
+  <a href="#home">Lenard Lasala</a>
+  <nav aria-label="Main">
+    {@render clock()}
+    {@render links()}
+  </nav>
+  <button class="menu" type="button" aria-label="Open navigation" aria-haspopup="dialog"
+    aria-keyshortcuts="Control+C" onclick={() => show('Navigation')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 7h24M0 17h24" /></svg>
+  </button>
+</header>
+
+<h1 class="type-heading">Lenard Lasala is a product designer and AI specialist creating digital experiences, visuals, and prototypes.</h1>
+
+<dialog bind:this={panel} aria-label={view} data-lenis-prevent>
+  <div class="bar">
+    <a href="#home" onclick={() => panel.close()}>Lenard Lasala</a>
+    <button class="close" type="button" aria-label={`Close ${view}`} bind:this={closeButton} onclick={() => panel.close()}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20" /></svg>
     </button>
-    <button class="scrim" type="button" tabindex="-1" aria-hidden="true" onclick={() => contact.close()}></button>
-    <div class="contact-panel">
-      <OpeningContact />
+  </div>
+  {#if view === 'Navigation'}
+    <nav aria-label="Portfolio">
+      {@render links()}
+      {@render clock()}
+    </nav>
+  {:else if view === 'Contact'}
+    <div class="contact"><OpeningContact /></div>
+  {/if}
+  <section hidden={view !== 'Information'} aria-label="About Lenard">
+    <img src={asset('assets/lenard.png')} alt="Lenard Lasala" width="128" height="128" loading="lazy" />
+    <p class="type-heading">I’m based in Legazpi City, Philippines. I’ve been freelancing for over two years, designing digital experiences and using AI to turn rough ideas into visuals and working prototypes.</p>
+    <div class="actions">
+      <a href="#work" onclick={() => panel.close()}>View work</a>
+      <button type="button" onclick={() => show('Contact')}>Get in touch</button>
+      <button type="button" onclick={toggleTheme}>{dark ? 'Light' : 'Dark'} mode</button>
+      <SoundControls />
     </div>
-  </dialog>
-</div>
+  </section>
+</dialog>
+<TypingPlayground bind:this={playground} />
 
 <style>
-  .cover {
-    --portfolio-gutter: 15px;
-    --contact-ink: #f7f5f2;
-    background: var(--opening-bg);
-    color: var(--intro-ink);
-    padding-top: var(--header-height);
-    position: relative;
+  .bar, .actions, .clock {
+    font: 500 var(--type-small)/var(--line-ui) var(--font-body);
+    letter-spacing: -.01em;
+  }
+  .bar {
+    position: sticky;
+    top: 0;
     z-index: 2;
-  }
-
-  .site-header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 50;
-    view-transition-name: portfolio-header;
-    background: var(--opening-bg);
-    padding-inline: max(15px, env(safe-area-inset-left))
-      max(15px, env(safe-area-inset-right));
-    padding-block: max(3px, env(safe-area-inset-top)) 2px;
-  }
-
-  .site-nav {
-    -webkit-font-smoothing: antialiased;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    column-gap: 10px;
+    height: var(--nav-height);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--page-bg);
   }
-
-  .site-actions {
+  header nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    width: max(410px, calc(50% - 5px));
   }
-
-  .site-links { display: contents; }
-
-  .site-clock {
-    display: inline-flex;
-    gap: .2em;
-    align-items: baseline;
-    font: 500 var(--type-nav)/1 var(--font-intro);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.03em;
-    white-space: nowrap;
-  }
-
-  .clock-time { min-inline-size: 3.75em; }
-  .site-clock abbr { text-decoration: none; }
-
-  .site-nav :global(.site-link) {
+  .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  a, button {
     display: inline-flex;
     align-items: center;
-    min-block-size: 44px;
+    min-height: 44px;
     padding: 0;
-    border: 0;
-    background: none;
     color: inherit;
-    font: 500 var(--type-nav)/var(--line-nav-link) var(--font-intro);
-    letter-spacing: var(--nav-link-letter-spacing);
     text-decoration: none;
-    text-underline-offset: .23em;
-    white-space: nowrap;
+    letter-spacing: inherit;
+    border: none;
+    background: none;
     cursor: pointer;
+    transition: opacity 160ms;
   }
-
-  .site-nav .site-name {
-    justify-self: start;
-    line-height: var(--line-nav);
-    letter-spacing: var(--intro-letter-spacing);
+  @media (hover: hover) {
+    a:hover, button:hover { opacity: .55; }
   }
-
-  .site-nav :global(.site-link:hover) { text-decoration: underline; }
-  .site-nav :global(.site-link:focus-visible) { outline: 1px solid currentColor; outline-offset: 3px; }
-
-  .contact-dialog {
-    --overlay-travel: translateY(34px) scale(.989);
-    --overlay-ease: cubic-bezier(.55, .05, .22, 1);
-    --overlay-close: 360ms;
+  .menu, .close { width: 44px; justify-content: center; margin-right: -8px; }
+  .menu { display: none; }
+  svg { width: 24px; stroke: currentColor; fill: none; }
+  h1 {
+    max-width: 17.5em;
+    margin: 0;
+    padding-block: 80px 63px;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+  }
+  dialog {
+    --page-bg: #000;
     position: fixed;
     inset: 0;
-    box-sizing: border-box;
     width: 100%;
-    max-width: none;
     height: 100dvh;
+    max-width: none;
     max-height: none;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: center;
-    padding: 76px var(--portfolio-gutter);
-    margin: 0;
-    border: 0;
-    background: transparent;
-    color: var(--contact-ink);
-    overflow: hidden;
-    overscroll-behavior: contain;
-    color-scheme: dark;
-    transition: display var(--overlay-close) allow-discrete, overlay var(--overlay-close) allow-discrete;
-  }
-
-  .contact-dialog[open] { display: grid; }
-
-  .contact-dialog::backdrop {
-    background: rgb(6 5 8 / 96%);
-    backdrop-filter: blur(10px);
-    opacity: 0;
-    transition:
-      opacity var(--overlay-close) ease,
-      display var(--overlay-close) allow-discrete,
-      overlay var(--overlay-close) allow-discrete;
-  }
-
-  .contact-dialog[open]::backdrop { opacity: 1; transition-duration: 420ms; }
-  .contact-dialog:not([open]), .contact-dialog:not([open])::backdrop { pointer-events: none; }
-  .scrim { position: fixed; inset: 0; border: 0; background: transparent; }
-
-  .escape {
-    position: fixed;
-    top: max(var(--portfolio-gutter), env(safe-area-inset-top));
-    right: max(var(--portfolio-gutter), env(safe-area-inset-right));
-    z-index: 1;
-    display: grid;
-    place-items: end start;
-    width: 54px;
-    height: 54px;
-    padding: 0 7px 6px;
-    border: 4px solid #363636;
-    border-radius: 12px;
-    background: #050505;
-    color: #b9b9b9;
-    cursor: pointer;
-    opacity: 0;
-    transform: translateY(-5px);
-    transition: opacity 220ms ease, transform 300ms var(--overlay-ease), background-color 180ms ease, color 180ms ease;
-  }
-
-  .escape:hover { background: #161616; color: var(--contact-ink); }
-  .escape:focus-visible { outline: 2px solid #f3ff47; outline-offset: 3px; }
-  .escape kbd { font: 500 var(--type-small)/var(--line-ui) var(--font-body); }
-  .contact-dialog[open] .escape { opacity: 1; transform: none; }
-
-  .contact-panel {
-    position: relative;
     box-sizing: border-box;
-    width: min(100%, 520px);
-    height: 440px;
-    max-height: 100%;
-    overflow: auto;
+    border: none;
+    margin: 0;
+    padding: 0 var(--gutter) 36px;
+    background: var(--page-bg);
+    color: white;
+    color-scheme: dark;
     overscroll-behavior: contain;
-    scroll-padding-block: 12px;
-    scrollbar-width: none;
-    opacity: 0;
-    transform: var(--overlay-travel);
-    transition: transform var(--overlay-close) var(--overlay-ease), opacity 260ms ease;
   }
-
-  .contact-dialog[open] .contact-panel {
-    opacity: 1;
-    transform: none;
-    transition-duration: 640ms, 380ms;
+  dialog::backdrop { background: #000; }
+  dialog nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font: 500 var(--type-title)/var(--line-heading) var(--font-heading);
+    letter-spacing: var(--heading-letter-spacing);
   }
-
-  @starting-style {
-    .contact-dialog[open]::backdrop { opacity: 0; }
-    .contact-dialog[open] .contact-panel { opacity: 0; transform: var(--overlay-travel); }
-    .contact-dialog[open] .escape { opacity: 0; transform: translateY(-5px); }
-  }
-
+  dialog nav, section, .contact { padding-top: clamp(32px, 9vh, 100px); }
+  dialog .clock { margin-top: 48px; }
+  .contact { max-width: 540px; margin: auto; }
+  section { max-width: 32em; }
+  section img { display: block; object-fit: cover; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
   @media (max-width: 760px) {
-    .site-header { padding-block-start: max(7px, env(safe-area-inset-top)); }
-
-    .site-nav {
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas: 'name links' 'clock clock';
-      column-gap: 8px;
-    }
-
-    .site-actions { display: contents; }
-    .site-name { grid-area: name; }
-
-    .site-links {
-      grid-area: links;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 0 12px;
-    }
-
-    .site-clock {
-      grid-area: clock;
-      justify-self: start;
-    }
+    header nav { display: none; }
+    .menu { display: inline-flex; }
+    h1 { padding-block: 54px 60px; }
   }
-
-  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
-    .contact-dialog { padding: calc(80px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
-    .contact-panel { height: auto; min-height: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: reveal 200ms ease-out; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .contact-dialog, .contact-dialog::backdrop, .contact-panel, .escape { transition: none; }
+    a, button { transition: none; }
   }
 </style>

@@ -2,15 +2,9 @@
   import { onMount } from 'svelte';
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
-  import ProfileOpening from '../lib/components/ui/ProfileOpening.svelte';
+  import Cover from '../lib/Cover.svelte';
   import SelectedWork from '../lib/SelectedWork.svelte';
   import ClosingSection from '../lib/ClosingSection.svelte';
-  /** @param {KeyboardEvent} event */
-  function preventSpaceScroll(event) {
-    if (event.code !== 'Space' && event.key !== ' ') return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, button, [contenteditable], [role="button"], video, audio')) return;
-    event.preventDefault();
-  }
 
   onMount(() => {
     /** @type {Lenis | undefined} */
@@ -22,7 +16,7 @@
         autoRaf: true,
         lerp: .14,
         smoothWheel: true,
-        anchors: { offset: -56, duration: .65 },
+        anchors: { duration: .65 },
         prevent: (node) => Boolean(node.closest('dialog'))
       });
     }
@@ -35,19 +29,27 @@
   });
 </script>
 
-<svelte:window onkeydowncapture={preventSpaceScroll} />
-
 <svelte:head>
-  <title>Leio Lasala | Portfolio</title>
-  <meta name="description" content="Leio Lasala is a designer and AI specialist working across brand, web, and visual culture" />
+  <title>Lenard Lasala | Portfolio</title>
+  <meta name="description" content="Lenard Lasala — Product Designer and AI Specialist creating digital experiences, AI-assisted visuals, and prototypes." />
 </svelte:head>
 
-<main>
-  <ProfileOpening />
+<main id="home">
+  <Cover />
   <SelectedWork />
 </main>
 <ClosingSection />
 
 <style>
-  main { --portfolio-gutter: 15px; --nav-height: 56px; position: relative; z-index: 1; background: var(--page-bg); border-radius: 0 0 32px 32px; }
+  main {
+    --gutter: 15px;
+    --nav-height: 50px;
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    background: var(--page-bg);
+  }
+  @media (max-width: 760px) {
+    main { --nav-height: 60px; }
+  }
 </style>
