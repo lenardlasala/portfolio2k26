@@ -49,7 +49,7 @@
     justify-content: space-between;
     overflow: auto;
     gap: 32px;
-    font: 400 14px/20px var(--font-body);
+    font: 400 14px/20px "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     letter-spacing: .02em;
   }
   .intro { max-width: 360px; }
