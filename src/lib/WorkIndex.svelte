@@ -62,13 +62,16 @@
   button {
     color: #767676;
     border: 0;
-    padding: 12px 0;
-    font: 400 var(--type-home-meta)/1.2 var(--font-mono);
+    padding: 0;
+    min-height: 44px;
+    position: relative;
+    font: 400 var(--type-filter)/1.2 var(--font-mono);
     text-transform: uppercase;
     background: transparent;
     cursor: pointer;
     transition: color var(--quick);
   }
+  button::before { content: ''; position: absolute; inset: 0 -8px; }
   button[aria-pressed="true"], button:hover { color: #111; }
   .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   figure { margin: 0 0 24px; }

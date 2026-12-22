@@ -63,15 +63,12 @@
   .socials a, .socials span { display: grid; place-items: center; height: 32px; }
   svg { width: 17px; }
   footer { padding-bottom: 20px; }
-  dl { color: #717171; margin: 0; border-bottom: 1px solid var(--border); }
-  dl div { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
-  dt { font: var(--type-home-meta)/1.4 var(--font-mono); text-transform: uppercase; }
-  dd { margin: 0; color: var(--ink); font-size: var(--type-home-meta); }
+  dl { line-height: 1.4; letter-spacing: normal; color: #717171; margin: 0; border-bottom: 1px solid var(--border); }
+  dl div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+  dt { font: var(--type-profile-detail)/1.4 var(--font-mono); text-transform: uppercase; }
+  dd { margin: 0; color: var(--ink); font-size: var(--type-profile-detail); }
   @media (max-width: 760px) {
     aside { position: static; margin: 10px var(--edge) 18px; width: auto; gap: 16px; }
-    footer { padding: 0; }
-    dl { display: flex; justify-content: space-between; margin: 0; }
-    dl div { gap: 8px; border: 0; }
-    dt { font-size: var(--type-home-meta); }
+    footer { display: none; }
   }
 </style>

@@ -31,6 +31,8 @@ html {
   --type-home-intro: 15px;
   --type-home-caption: 14px;
   --type-home-meta: 14px;
+  --type-filter: 12px;
+  --type-profile-detail: 12px;
   --type-intro: clamp(1.5rem, 7.5vw, 1.6875rem);
   --type-nav: clamp(1rem, 5vw, 1.125rem);
   --line-heading: 1.25;
