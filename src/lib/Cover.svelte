@@ -68,7 +68,7 @@
     view-transition-name: portfolio-header;
   }
   .name, .current, .menu-title {
-    font: 450 12px/1.2 var(--font-mono);
+    font: 450 var(--type-home-meta)/1.2 var(--font-mono);
     text-transform: uppercase;
   }
   .name { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
@@ -84,7 +84,7 @@
     color: var(--page-bg);
     border: none;
     border-radius: 6px;
-    font: 500 13px/1.3 var(--font-intro);
+    font: 500 var(--type-home-meta)/1.3 var(--font-intro);
     cursor: pointer;
   }
   kbd { font: 11px var(--font-mono); background: #8885; padding: 1px 4px; border-radius: 3px; }

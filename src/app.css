@@ -28,6 +28,9 @@ html {
   --type-section: clamp(22px, 1.65vw, 28px);
   --type-body: clamp(16px, calc(15px + .25vw), 20px);
   --type-small: clamp(14px, calc(13px + .15vw), 16px);
+  --type-home-intro: 14px;
+  --type-home-caption: 14px;
+  --type-home-meta: 14px;
   --type-intro: clamp(1.5rem, 7.5vw, 1.6875rem);
   --type-nav: clamp(1rem, 5vw, 1.125rem);
   --line-heading: 1.25;
@@ -70,13 +73,9 @@ p, .type-body { font-size: var(--type-body); line-height: var(--text-line-height
 button, input, textarea, select { font: inherit; }
 .coming-soon {
   color: #6b6b6b;
-  font: 400 14px/1.35 var(--font-body);
+  font: 400 var(--type-home-caption)/1.35 var(--font-body);
   letter-spacing: -.015em;
 }
-@media (max-width: 760px) {
-  .coming-soon { font-size: 13px; }
-}
-
 small, .type-label { font: 400 var(--type-small)/var(--line-ui) var(--font-body); }
 
 html:has(.site-shell[data-theme='dark']) {

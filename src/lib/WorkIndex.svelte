@@ -63,7 +63,7 @@
     color: #767676;
     border: 0;
     padding: 12px 0;
-    font: 400 11px/1.2 var(--font-mono);
+    font: 400 var(--type-home-meta)/1.2 var(--font-mono);
     text-transform: uppercase;
     background: transparent;
     cursor: pointer;
@@ -72,7 +72,7 @@
   button[aria-pressed="true"], button:hover { color: #111; }
   .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   figure { margin: 0 0 24px; }
-  figcaption { margin-top: 9px; font: 500 14px/1.35 var(--font-intro); letter-spacing: -.015em; }
+  figcaption { margin-top: 9px; font: 500 var(--type-home-caption)/1.35 var(--font-intro); letter-spacing: -.015em; }
   span { display: block; }
   .tile {
     display: grid;
@@ -110,7 +110,6 @@
     }
     .columns { gap: 10px; }
     figure { margin-bottom: 20px; }
-    figcaption { font-size: 13px; }
     i { border-width: .6px; }
   }
 </style>
