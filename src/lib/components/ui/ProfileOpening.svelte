@@ -18,7 +18,9 @@
 <aside aria-label="Profile" class="text-entrance">
   <div class="intro">
     <h1>Lenard Lasala is a designer and AI specialist working across brand, web, and visual culture.</h1>
-    <p>Learn more <a href={resolve('/information')}>about me</a>, explore my <a href={resolve('/playground')}>playground</a>, or <a href="mailto:lenardblasala@gmail.com">get in touch</a>.</p>
+    <p>Learn more <a href={resolve('/information')}>about me</a>,<br />
+      explore my <a href={resolve('/playground')}>playground</a>,<br />
+      or connect with me below.</p>
     <div class="socials">
       <a href="mailto:lenardblasala@gmail.com" aria-label="Email" title="Email">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
@@ -55,7 +57,7 @@
   .intro { max-width: 360px; }
   h1, p { max-width: 360px; }
   h1, p { margin: 0; font: inherit; letter-spacing: inherit; }
-  p { margin-top: 16px; }
+  p { margin-top: 28px; }
   a { color: inherit; text-underline-offset: 2px; transition: opacity var(--quick); }
   a:hover { opacity: .55; }
   .socials { display: flex; gap: 12px; margin-top: 18px; }
