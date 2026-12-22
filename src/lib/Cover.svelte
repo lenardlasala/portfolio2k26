@@ -1,199 +1,215 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
-  import { asset } from '$app/paths';
+  import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import OpeningContact from './components/ui/OpeningContact.svelte';
-  import SoundControls from './components/ui/SoundControls.svelte';
-  import TypingPlayground from './components/ui/TypingPlayground.svelte';
 
-  let panel: HTMLDialogElement;
-  let closeButton: HTMLButtonElement;
-  let playground: TypingPlayground;
-  let view = $state<'Navigation' | 'Information' | 'Contact'>('Navigation');
-  let time = $state('');
-  let dark = $state(false);
+  let menu: HTMLDialogElement;
+  let contact: HTMLDialogElement;
 
-  onMount(() => {
-    dark = document.documentElement.dataset.theme === 'dark';
-    const clock = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Manila', timeStyle: 'medium', hourCycle: 'h23'
-    });
-    const update = () => time = clock.format(new Date());
-    update();
-    const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
-  });
-
-  function toggleTheme() {
-    dark = !dark;
-    const theme = dark ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101011' : '#ffffff');
-    try { localStorage.setItem('portfolio-theme', theme); } catch {}
+  function toggleMenu() {
+    if (menu.open) menu.close();
+    else if (!document.querySelector('dialog[open]')) menu.showModal();
   }
 
-  async function show(next: typeof view) {
-    view = next;
-    await tick();
-    if (!panel.open) panel.showModal();
-    panel.scrollTop = 0;
-    closeButton.focus();
-  }
-
-  function shortcut(event: KeyboardEvent) {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.repeat ||
-        event.key.toLowerCase() !== 'c' || document.querySelector('dialog[open]') ||
-        window.getSelection()?.toString() ||
-        (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]'))) return;
-    event.preventDefault();
-    show('Navigation');
+  function handleKeys(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      toggleMenu();
+    }
   }
 </script>
 
-<svelte:window onkeydown={shortcut} />
+<svelte:window onkeydown={handleKeys} />
 
-{#snippet clock()}
-  <span class="clock" title="Philippine Standard Time">{time} PHT</span>
-{/snippet}
-
-{#snippet links()}
-  <button type="button" aria-haspopup="dialog" onclick={() => show('Information')}>Information</button>
-  <button type="button" aria-haspopup="dialog" onclick={() => { panel.close(); playground.open(); }}>Playground</button>
-  <button type="button" aria-haspopup="dialog" onclick={() => show('Contact')}>Contact</button>
-{/snippet}
-
-<header class="bar">
-  <a href="#home">Lenard Lasala</a>
-  <nav aria-label="Main">
-    {@render clock()}
-    {@render links()}
-  </nav>
-  <button class="menu" type="button" aria-label="Open navigation" aria-haspopup="dialog"
-    aria-keyshortcuts="Control+C" onclick={() => show('Navigation')}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 7h24M0 17h24" /></svg>
-  </button>
-</header>
-
-<h1 class="type-heading">Lenard Lasala is a product designer and AI specialist creating digital experiences, visuals, and prototypes.</h1>
-
-<dialog bind:this={panel} aria-label={view} data-lenis-prevent>
-  <div class="bar">
-    <a href="#home" onclick={() => panel.close()}>Lenard Lasala</a>
-    <button class="close" type="button" aria-label={`Close ${view}`} bind:this={closeButton} onclick={() => panel.close()}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20" /></svg>
+<div class="cover" id="home">
+  <header class="site-header">
+    <a class="name" href={resolve('/')}>Lenard Lasala</a>
+    {#if page.route.id === '/playground'}
+      <span class="current">Playground</span>
+    {/if}
+    <button class="trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onclick={toggleMenu}>
+      Menu <kbd>⌘ K</kbd>
     </button>
-  </div>
-  {#if view === 'Navigation'}
-    <nav aria-label="Portfolio">
-      {@render links()}
-      {@render clock()}
+  </header>
+
+  <dialog class="menu" bind:this={menu} aria-label="Menu" data-lenis-prevent>
+    <button class="scrim" aria-label="Close menu" onclick={() => menu.close()}></button>
+    <nav aria-label="Primary">
+      <div class="menu-title">Menu <button type="button" aria-label="Close menu" aria-keyshortcuts="Escape" onclick={() => menu.close()}>Esc</button></div>
+      <a href={resolve('/')} onclick={() => menu.close()}>Selected work</a>
+      <a href={resolve('/information')} onclick={() => menu.close()}>About me</a>
+      <a href={resolve('/playground')} onclick={() => menu.close()}>Playground</a>
+      <button onclick={() => { menu.close(); contact.showModal(); }}>Contact</button>
     </nav>
-  {:else if view === 'Contact'}
-    <div class="contact"><OpeningContact /></div>
-  {/if}
-  <section hidden={view !== 'Information'} aria-label="About Lenard">
-    <img src={asset('assets/lenard.png')} alt="Lenard Lasala" width="128" height="128" loading="lazy" />
-    <p class="type-heading">I’m based in Legazpi City, Philippines. I’ve been freelancing for over two years, designing digital experiences and using AI to turn rough ideas into visuals and working prototypes.</p>
-    <div class="actions">
-      <a href="#work" onclick={() => panel.close()}>View work</a>
-      <button type="button" onclick={() => show('Contact')}>Get in touch</button>
-      <button type="button" onclick={toggleTheme}>{dark ? 'Light' : 'Dark'} mode</button>
-      <SoundControls />
+  </dialog>
+
+  <dialog class="contact-dialog" aria-labelledby="opening-contact-title" bind:this={contact} data-lenis-prevent>
+    <button class="escape" type="button" aria-label="Close contact" aria-keyshortcuts="Escape" onclick={() => contact.close()}>
+      <kbd>esc</kbd>
+    </button>
+    <button class="scrim" type="button" tabindex="-1" aria-hidden="true" onclick={() => contact.close()}></button>
+    <div class="contact-panel">
+      <OpeningContact />
     </div>
-  </section>
-</dialog>
-<TypingPlayground bind:this={playground} />
+  </dialog>
+</div>
 
 <style>
-  .bar, .actions, .clock {
-    font: 500 var(--type-small)/var(--line-ui) var(--font-body);
-    letter-spacing: -.01em;
-  }
-  .bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+  .cover { --portfolio-gutter: 20px; --contact-ink: #fff; height: var(--header-height); }
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: var(--header-height);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    height: var(--nav-height);
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
+    padding-inline: var(--edge);
     background: var(--page-bg);
+    view-transition-name: portfolio-header;
   }
-  header nav {
+  .name, .current, .menu-title {
+    font: 450 12px/1.2 var(--font-mono);
+    text-transform: uppercase;
+  }
+  .name { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+  .name::before { content: ''; width: 10px; height: 10px; background: currentColor; }
+  .current { position: absolute; left: var(--rail); }
+  .trigger {
+    margin-left: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: max(410px, calc(50% - 5px));
-  }
-  .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  a, button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0;
-    color: inherit;
-    text-decoration: none;
-    letter-spacing: inherit;
+    gap: 6px;
+    padding: 6px 8px 6px 12px;
+    background: var(--ink);
+    color: var(--page-bg);
     border: none;
-    background: none;
+    border-radius: 6px;
+    font: 500 13px/1.3 var(--font-intro);
     cursor: pointer;
-    transition: opacity 160ms;
   }
-  @media (hover: hover) {
-    a:hover, button:hover { opacity: .55; }
+  kbd { font: 11px var(--font-mono); background: #8885; padding: 1px 4px; border-radius: 3px; }
+  .menu { border: none; padding: 0; background: transparent; width: min(420px, 90vw); }
+  .menu::backdrop { background: #1116; backdrop-filter: blur(7px); }
+  nav { position: relative; background: var(--page-bg); color: var(--ink); padding: 12px; border-radius: 12px; }
+  nav a, nav button, .menu-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
   }
-  .menu, .close { width: 44px; justify-content: center; margin-right: -8px; }
-  .menu { display: none; }
-  svg { width: 24px; stroke: currentColor; fill: none; }
-  h1 {
-    max-width: 17.5em;
-    margin: 0;
-    padding-block: 80px 63px;
-    letter-spacing: -.025em;
-    text-wrap: pretty;
+  nav a, nav button { cursor: pointer; font: 500 17px/1.4 var(--font-intro); }
+  nav > button { width: 100%; }
+  nav a:hover, nav button:hover { background: var(--surface); }
+  .menu-title { padding: 0 0 8px 12px; color: var(--muted); }
+  .menu-title button { font-size: 13px; }
+  @media (max-width: 760px) {
+    .current, .trigger kbd { display: none; }
+    .trigger { padding: 8px 14px; }
   }
-  dialog {
-    --page-bg: #000;
+
+  .contact-dialog {
+    --overlay-travel: translateY(34px) scale(.989);
+    --overlay-ease: cubic-bezier(.55, .05, .22, 1);
+    --overlay-close: 360ms;
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
     box-sizing: border-box;
-    border: none;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: 76px var(--portfolio-gutter);
     margin: 0;
-    padding: 0 var(--gutter) 36px;
-    background: var(--page-bg);
-    color: white;
-    color-scheme: dark;
+    border: 0;
+    background: transparent;
+    color: var(--contact-ink);
+    overflow: hidden;
     overscroll-behavior: contain;
+    color-scheme: dark;
+    transition: display var(--overlay-close) allow-discrete, overlay var(--overlay-close) allow-discrete;
   }
-  dialog::backdrop { background: #000; }
-  dialog nav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    font: 500 var(--type-title)/var(--line-heading) var(--font-heading);
-    letter-spacing: var(--heading-letter-spacing);
+
+  .contact-dialog[open] { display: grid; }
+
+  .contact-dialog::backdrop {
+    background: rgb(6 5 8 / 96%);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition:
+      opacity var(--overlay-close) ease,
+      display var(--overlay-close) allow-discrete,
+      overlay var(--overlay-close) allow-discrete;
   }
-  dialog nav, section, .contact { padding-top: clamp(32px, 9vh, 100px); }
-  dialog .clock { margin-top: 48px; }
-  .contact { max-width: 540px; margin: auto; }
-  section { max-width: 32em; }
-  section img { display: block; object-fit: cover; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; }
-  @media (max-width: 760px) {
-    header nav { display: none; }
-    .menu { display: inline-flex; }
-    h1 { padding-block: 54px 60px; }
+
+  .contact-dialog[open]::backdrop { opacity: 1; transition-duration: 420ms; }
+  .contact-dialog:not([open]), .contact-dialog:not([open])::backdrop { pointer-events: none; }
+  .scrim { position: fixed; inset: 0; border: 0; background: transparent; }
+
+  .escape {
+    position: fixed;
+    top: max(var(--portfolio-gutter), env(safe-area-inset-top));
+    right: max(var(--portfolio-gutter), env(safe-area-inset-right));
+    z-index: 1;
+    display: grid;
+    place-items: end start;
+    width: 54px;
+    height: 54px;
+    padding: 0 7px 6px;
+    border: 4px solid #363636;
+    border-radius: 12px;
+    background: #050505;
+    color: #b9b9b9;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 220ms ease, transform 300ms var(--overlay-ease), background-color 180ms ease, color 180ms ease;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    dialog[open] { animation: reveal 200ms ease-out; }
-    @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+
+  .escape:hover { background: #161616; color: var(--contact-ink); }
+  .escape:focus-visible { outline: 2px solid #f3ff47; outline-offset: 3px; }
+  .escape kbd { font: 500 var(--type-small)/var(--line-ui) var(--font-body); }
+  .contact-dialog[open] .escape { opacity: 1; transform: none; }
+
+  .contact-panel {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 520px);
+    height: 440px;
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 12px;
+    scrollbar-width: none;
+    opacity: 0;
+    transform: var(--overlay-travel);
+    transition: transform var(--overlay-close) var(--overlay-ease), opacity 260ms ease;
   }
+
+  .contact-dialog[open] .contact-panel {
+    opacity: 1;
+    transform: none;
+    transition-duration: 640ms, 380ms;
+  }
+
+  @starting-style {
+    .contact-dialog[open]::backdrop { opacity: 0; }
+    .contact-dialog[open] .contact-panel { opacity: 0; transform: var(--overlay-travel); }
+    .contact-dialog[open] .escape { opacity: 0; transform: translateY(-5px); }
+  }
+
+  @media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+    .contact-dialog { padding: calc(80px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+    .contact-panel { height: auto; min-height: 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    a, button { transition: none; }
+    .contact-dialog, .contact-dialog::backdrop, .contact-panel, .escape { transition: none; }
   }
 </style>

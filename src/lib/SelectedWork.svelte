@@ -1,69 +1,51 @@
-<script lang="ts">
+<script>
   import { asset } from '$app/paths';
-  import Work from './Work.svelte';
+  import ProjectGallery from './components/ui/ProjectGallery.svelte';
 
   const projects = [
     {
-      name: 'Serenova Health',
-      code: 'SH',
-      category: 'Brand identity, 2026',
-      details: 'I designed business cards and signage for Serenova Health in Los Angeles, pairing a soft green wordmark with a compact monogram.',
+      name: 'Bora™',
+      category: 'Ad design, 2026',
+      description: 'Meta Ad Campaign',
+      label: 'Bora campaign',
+      logo: { src: asset('assets/bora-logo-cover-hd.png'), alt: 'Bora wordmark on a pale gray background', padded: true },
       images: [
-        { src: asset('assets/serenova-health-logo.png'), alt: 'Serenova Health wordmark', style: 'logo' },
-        { src: asset('assets/serenova-health-sign.png'), alt: 'Monogram on a dark green exterior sign' },
-        { src: asset('assets/serenova.png'), alt: 'Serenova Health business card against a corduroy shirt' },
-        { src: asset('assets/serenova-health-business-cards-sage.png'), alt: 'Front and back of the business cards on sage stone', style: 'inset' }
+        { src: asset('assets/bora-campaign-formula-square.png'), alt: 'Bora all-in-one cayenne pepper campaign creative' },
+        { src: asset('assets/bora-campaign-last-chance.png'), alt: 'Bora last chance offer with two cayenne pepper pouches' },
+        { src: asset('assets/bora-campaign-basket.png'), alt: 'Bora cayenne pepper pouches above a red shopping basket' }
       ]
     },
     {
-      name: 'Bora',
-      code: 'BORA',
-      category: 'Ad design, 2025–26',
-      details: 'I created AI-assisted ads for Bora Cayenne Pepper, from product spotlights to flash sales and payday campaigns.',
+      name: 'Sulong',
+      category: 'App design',
+      description: 'App icon and mobile mockup',
+      label: 'Sulong details',
+      logo: { src: asset('assets/sulong-wordmark.png'), alt: 'Sulong wordmark' },
       images: [
-        { src: asset('assets/bora-ad.png'), alt: 'Bora cayenne pepper offer with sliced peppers' },
-        { src: asset('assets/bora-flash-sale.png'), alt: 'Bora 24-hour flash sale' },
-        { src: asset('assets/bora-product-spotlight.png'), alt: 'Product spotlight on the cayenne pepper formula' },
-        { src: asset('assets/bora-product-hands.png'), alt: 'Hands holding a red Bora pouch' },
-        { src: asset('assets/bora-payday-sale.png'), alt: 'Bora payday sale' },
-        { src: asset('assets/bora-last-chance.png'), alt: 'Last chance promotion for two pouches' }
-      ],
-      posters: true
-    },
-    {
-      name: 'Sports',
-      code: 'SPORT',
-      category: 'Poster design',
-      details: 'A series of sports posters exploring movement through motion blur, dramatic lighting and typography.',
-      images: [
-        { src: asset('assets/marvin-rosas.png'), alt: 'Marvin Rosas in a red San Juan Football Club poster' },
-        { src: asset('assets/sports-motion.png'), alt: 'Black and white photograph of an athlete in motion' },
-        { src: asset('assets/alpha-fly.jpg'), alt: 'Nike Alpha Fly 3 running shoe poster' },
-        { src: asset('assets/adizero-evo-sl.jpg'), alt: 'Adidas Adizero Evo SL running shoe poster' }
-      ],
-      posters: true
-    },
-    {
-      name: 'Blak Deals',
-      code: 'BLAK',
-      category: 'Motion design',
-      details: 'A short logo animation for Blak Deals, presented on a laptop screen.',
-      images: [{ src: asset('assets/blak-deals-poster.png'), alt: 'Blak Deals logo animation', video: asset('assets/blak-deals-loop.mp4') }]
+        { src: asset('assets/sulong-phone-mockup-v2.png'), alt: "Sulong's gold running figure app icon on an angled iPhone home screen" },
+        { src: asset('assets/sulong-runner.png'), alt: 'Gold Sulong logo over a blurred runner in grayscale' }
+      ]
     }
   ];
 </script>
 
-<section id="work" aria-label="Selected work">
-  {#each projects as project, index (project.code)}
-    <Work {project} first={index === 0} />
+<section id="work" aria-label="Selected work" tabindex="-1">
+  {#each projects as project, index (project.name)}
+    <ProjectGallery {project} first={index === 0} />
   {/each}
 </section>
 
 <style>
   section {
     display: grid;
-    gap: clamp(64px, 7vw, 108px);
-    padding-bottom: 100px;
-    scroll-margin-top: var(--nav-height);
+    padding-top: 48px;
+    padding-inline: max(var(--portfolio-gutter), env(safe-area-inset-left))
+      max(var(--portfolio-gutter), env(safe-area-inset-right));
+    gap: var(--section-space);
+    scroll-margin-top: var(--header-height);
+  }
+  section:focus { outline: none; }
+  @media (max-width: 760px) {
+    section { padding-top: 24px; }
   }
 </style>

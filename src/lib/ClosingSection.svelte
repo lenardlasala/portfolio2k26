@@ -31,6 +31,14 @@
 <style>
   .footer-space { height: 320px; pointer-events: none; }
   .closing { box-sizing: border-box; position: fixed; inset: auto 0 0; z-index: 0; height: 320px; padding: 52px 6% 28px; background: #101011; color: #eeeeef; font-family: var(--font-body); }
+  /* Extend the footer background behind the rounded home page corners. */
+  .closing::before {
+    content: '';
+    position: absolute;
+    inset: -32px 0 100%;
+    background: inherit;
+    pointer-events: none;
+  }
   .footer-inner { max-width: 1600px; margin-inline: auto; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
   .footer-main { display: flex; justify-content: space-between; gap: 40px; }
   h2 { margin: 0; font: 600 var(--type-section)/var(--line-heading) var(--font-heading); }
