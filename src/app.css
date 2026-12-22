@@ -5,7 +5,7 @@ html {
   --page-bg: #fff;
   --header-height: 56px;
   --edge: 20px;
-  --rail: clamp(280px, 27.5vw, 420px);
+  --rail: clamp(280px, 23vw, 320px);
   --font-mono: 'Roboto Mono', monospace;
   --opening-bg: #fff;
   --ink: #191919;
@@ -28,7 +28,7 @@ html {
   --type-section: clamp(22px, 1.65vw, 28px);
   --type-body: clamp(16px, calc(15px + .25vw), 20px);
   --type-small: clamp(14px, calc(13px + .15vw), 16px);
-  --type-home-intro: 14px;
+  --type-home-intro: 15px;
   --type-home-caption: 14px;
   --type-home-meta: 14px;
   --type-intro: clamp(1.5rem, 7.5vw, 1.6875rem);

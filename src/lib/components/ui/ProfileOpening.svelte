@@ -51,16 +51,15 @@
     justify-content: space-between;
     overflow: auto;
     gap: 32px;
-    font: 400 14px/20px var(--font-body);
+    font: 400 var(--type-home-intro)/var(--line-ui) var(--font-body);
     letter-spacing: .02em;
   }
-  .intro { max-width: 360px; }
-  h1, p { max-width: 360px; }
+  .intro { max-width: 15em; letter-spacing: -.015em; }
   h1, p { margin: 0; font: inherit; letter-spacing: inherit; }
-  p { margin-top: 28px; }
+  p { margin-top: 1.2em; }
   a { color: inherit; text-underline-offset: 2px; transition: opacity var(--quick); }
   a:hover { opacity: .55; }
-  .socials { display: flex; gap: 12px; margin-top: 18px; }
+  .socials { display: flex; gap: 14px; margin-top: 1.4em; }
   .socials a, .socials span { display: grid; place-items: center; height: 32px; }
   svg { width: 17px; }
   footer { padding-bottom: 20px; }
@@ -70,7 +69,6 @@
   dd { margin: 0; color: var(--ink); font-size: var(--type-home-meta); }
   @media (max-width: 760px) {
     aside { position: static; margin: 10px var(--edge) 18px; width: auto; gap: 16px; }
-    h1, p { max-width: none; }
     footer { padding: 0; }
     dl { display: flex; justify-content: space-between; margin: 0; }
     dl div { gap: 8px; border: 0; }
