@@ -91,7 +91,7 @@
       gap: 36px 16px;
       padding-bottom: 48px;
     }
-    img { grid-column: 1 / -1; width: min(64%, 280px); }
+    img { grid-column: 1 / -1; width: min(33%, 120px); }
     .bio { grid-column: 1 / -1; gap: 12px; }
   }
 </style>
